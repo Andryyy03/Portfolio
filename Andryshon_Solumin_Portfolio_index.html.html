@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andryshon Solumin — Mechanical Engineering Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F6F8;
+    --paper-alt:#EDF1F4;
+    --ink:#152238;
+    --ink-soft:#4C5A6C;
+    --ink-faint:#8896A4;
+    --line:#C7D2DC;
+    --line-strong:#9FAEBC;
+    --accent:#C1440E;
+    --accent-soft:#E7ECF1;
+    --white:#FFFFFF;
+    --radius:2px;
+    --frame:20px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(21,34,56,0.035) 0px, rgba(21,34,56,0.035) 1px, transparent 1px, transparent 32px),
+      repeating-linear-gradient(90deg, rgba(21,34,56,0.035) 0px, rgba(21,34,56,0.035) 1px, transparent 1px, transparent 32px);
+  }
+
+  .sheet{
+    max-width:1040px;
+    margin:0 auto;
+    padding:var(--frame);
+    position:relative;
+  }
+  .sheet::before, .sheet::after,
+  .corner-tl, .corner-tr, .corner-bl, .corner-br{content:'';}
+
+  /* frame border with corner ticks */
+  .frame{
+    border:1.5px solid var(--line-strong);
+    position:relative;
+    background:var(--paper);
+  }
+  .frame > .tick{
+    position:absolute;
+    width:14px; height:14px;
+    pointer-events:none;
+  }
+  .tick.tl{ top:-1.5px; left:-1.5px; border-top:2px solid var(--ink); border-left:2px solid var(--ink); }
+  .tick.tr{ top:-1.5px; right:-1.5px; border-top:2px solid var(--ink); border-right:2px solid var(--ink); }
+  .tick.bl{ bottom:-1.5px; left:-1.5px; border-bottom:2px solid var(--ink); border-left:2px solid var(--ink); }
+  .tick.br{ bottom:-1.5px; right:-1.5px; border-bottom:2px solid var(--ink); border-right:2px solid var(--ink); }
+
+  /* ---------- Header / title block ---------- */
+  header.titleblock{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(244,246,248,0.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1.5px solid var(--ink);
+  }
+  .titleblock-inner{
+    max-width:1040px;
+    margin:0 auto;
+    padding:18px var(--frame);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .identity h1{
+    font-family:'Big Shoulders', sans-serif;
+    font-weight:800;
+    font-size:clamp(28px, 4.2vw, 40px);
+    letter-spacing:0.02em;
+    margin:0;
+    line-height:0.95;
+  }
+  .identity .role{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.09em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-top:6px;
+    font-weight:500;
+  }
+  .identity .meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    letter-spacing:0.01em;
+  }
+  .identity .meta a{color:var(--ink-soft); text-decoration:none; border-bottom:1px solid var(--line-strong);}
+  .identity .meta a:hover{color:var(--accent); border-color:var(--accent);}
+
+  nav.sheetindex{
+    display:flex;
+    flex-wrap:wrap;
+    gap:2px 18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+  }
+  nav.sheetindex a{
+    color:var(--ink-soft);
+    text-decoration:none;
+    letter-spacing:0.04em;
+    padding-bottom:3px;
+    border-bottom:1px solid transparent;
+    white-space:nowrap;
+  }
+  nav.sheetindex a .num{color:var(--ink-faint); margin-right:4px;}
+  nav.sheetindex a:hover, nav.sheetindex a.active{
+    color:var(--ink);
+    border-bottom-color:var(--accent);
+  }
+  nav.sheetindex a.active .num{color:var(--accent);}
+
+  /* ---------- Sections ---------- */
+  main{max-width:1040px; margin:0 auto; padding:0 var(--frame);}
+  section{
+    padding:52px 0 8px;
+    border-bottom:1px dashed var(--line-strong);
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  section.in-view{opacity:1; transform:translateY(0);}
+  section:last-of-type{border-bottom:none;}
+
+  .sheet-label{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .sheet-label .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--white);
+    background:var(--ink);
+    padding:3px 8px;
+    letter-spacing:0.06em;
+  }
+  .sheet-label h2{
+    font-family:'Big Shoulders', sans-serif;
+    font-weight:700;
+    font-size:clamp(22px, 3vw, 30px);
+    letter-spacing:0.01em;
+    margin:0;
+    text-transform:uppercase;
+  }
+  .sheet-label .rule{
+    flex:1;
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 10px);
+    align-self:center;
+  }
+
+  .lede{
+    max-width:70ch;
+    font-size:17px;
+    color:var(--ink);
+  }
+  .lede .accent-word{color:var(--accent); font-weight:600;}
+
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;}
+  .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    padding:5px 10px;
+    border:1px solid var(--line-strong);
+    color:var(--ink-soft);
+    background:var(--white);
+  }
+
+  /* skills grid */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+    gap:1px;
+    background:var(--line-strong);
+    border:1px solid var(--line-strong);
+    margin-bottom:32px;
+  }
+  .skill-card{background:var(--paper); padding:20px;}
+  .skill-card h3{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 12px;
+  }
+  .skill-card ul{list-style:none; margin:0; padding:0;}
+  .skill-card li{
+    font-size:14.5px;
+    padding:6px 0;
+    border-top:1px dashed var(--line);
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .skill-card li:first-child{border-top:none;}
+  .skill-card li .lvl{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    white-space:nowrap;
+    align-self:flex-start;
+    padding-top:1px;
+  }
+
+  /* featured project */
+  .project-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:20px; flex-wrap:wrap; margin-bottom:8px;
+  }
+  .project-title{
+    font-family:'Big Shoulders', sans-serif;
+    font-weight:700;
+    font-size:clamp(20px,2.6vw,26px);
+    line-height:1.15;
+    max-width:60ch;
+    margin:0;
+  }
+  .project-meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-faint);
+    text-align:right;
+    white-space:nowrap;
+  }
+  .spec-grid{
+    display:grid;
+    grid-template-columns:140px 1fr;
+    gap:0;
+    margin-top:26px;
+    border-top:1px solid var(--line-strong);
+  }
+  .spec-row{display:contents;}
+  .spec-key{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--accent);
+    padding:14px 12px 14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .spec-val{
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+    font-size:15px;
+    max-width:66ch;
+  }
+  .spec-val.finding{font-weight:500;}
+
+  /* experience */
+  .job{
+    display:grid;
+    grid-template-columns:220px 1fr;
+    gap:18px 28px;
+    padding:22px 0;
+    border-top:1px solid var(--line);
+  }
+  .job:first-of-type{border-top:1px solid var(--ink);}
+  .job-org{}
+  .job-org .org{font-family:'Big Shoulders', sans-serif; font-weight:700; font-size:19px; line-height:1.15;}
+  .job-org .role{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--accent); margin-top:4px;}
+  .job-org .dur{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-faint); margin-top:4px;}
+  .job ul{margin:0; padding:0; list-style:none;}
+  .job li{
+    position:relative;
+    padding-left:16px;
+    margin-bottom:9px;
+    font-size:14.5px;
+  }
+  .job li::before{
+    content:'';
+    position:absolute;
+    left:0; top:9px;
+    width:6px; height:1.5px;
+    background:var(--accent);
+  }
+  @media (max-width:640px){
+    .job{grid-template-columns:1fr;}
+  }
+
+  /* education */
+  .edu-block{padding:20px 0; border-top:1px solid var(--ink);}
+  .edu-block .org{font-family:'Big Shoulders', sans-serif; font-weight:700; font-size:19px;}
+  .edu-block .deg{font-size:14.5px; color:var(--ink-soft); margin-top:4px;}
+  .edu-block .dur{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-faint); margin-top:4px;}
+
+  .cert-list{margin-top:18px; display:grid; gap:1px; background:var(--line-strong); border:1px solid var(--line-strong);}
+  .cert-list div{background:var(--paper); padding:12px 16px; font-size:14px; display:flex; gap:10px; align-items:baseline;}
+  .cert-list div .n{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--accent);}
+
+  /* leadership */
+  .lead-block{padding:18px 0; border-top:1px solid var(--line);}
+  .lead-block:first-of-type{border-top:1px solid var(--ink);}
+  .lead-block .org{font-weight:600; font-size:15.5px;}
+  .lead-block .dur{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-faint); margin-left:8px;}
+  .lead-block p{margin:8px 0 0; font-size:14.5px; color:var(--ink-soft); max-width:70ch;}
+
+  .strengths{display:flex; flex-wrap:wrap; gap:8px; margin-top:24px;}
+  .strengths span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    padding:6px 10px;
+    background:var(--accent-soft);
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+
+  /* footer title block */
+  footer{
+    max-width:1040px;
+    margin:40px auto 0;
+    padding:0 var(--frame) var(--frame);
+  }
+  .tb-table{
+    border:1.5px solid var(--ink);
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+  }
+  .tb-cell{
+    padding:12px 14px;
+    border-right:1px solid var(--line-strong);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .tb-cell:nth-child(4n){border-right:none;}
+  .tb-cell .k{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    display:block;
+    margin-bottom:4px;
+  }
+  .tb-cell .v{font-size:13.5px; font-weight:500;}
+  .tb-cell .v a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line-strong);}
+  .tb-cell .v a:hover{color:var(--accent); border-color:var(--accent);}
+  @media (max-width:640px){
+    .tb-table{grid-template-columns:repeat(2, 1fr);}
+    .tb-cell:nth-child(4n){border-right:1px solid var(--line-strong);}
+    .tb-cell:nth-child(2n){border-right:none;}
+  }
+  .fine-print{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    text-align:center;
+    margin-top:14px;
+    letter-spacing:0.02em;
+  }
+</style>
+</head>
+<body>
+
+<header class="titleblock">
+  <div class="titleblock-inner">
+    <div class="identity">
+      <h1>Andryshon Solumin</h1>
+      <div class="role">Mechanical Engineering — CFD &amp; CAD</div>
+      <div class="meta">
+        <a href="tel:+60172424048">+60-172424048</a> &nbsp;·&nbsp;
+        <a href="mailto:ryanandryshon@gmail.com">ryanandryshon@gmail.com</a> &nbsp;·&nbsp;
+        Skudai, Johor, Malaysia
+      </div>
+    </div>
+    <nav class="sheetindex" id="sheetnav">
+      <a href="#profile" data-target="profile"><span class="num">01</span>Profile</a>
+      <a href="#skills" data-target="skills"><span class="num">02</span>Skills</a>
+      <a href="#project" data-target="project"><span class="num">03</span>Project</a>
+      <a href="#experience" data-target="experience"><span class="num">04</span>Experience</a>
+      <a href="#education" data-target="education"><span class="num">05</span>Education</a>
+      <a href="#leadership" data-target="leadership"><span class="num">06</span>Leadership</a>
+      <a href="#contact" data-target="contact"><span class="num">07</span>Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="sheet">
+<div class="frame">
+  <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+
+<main>
+
+  <section id="profile">
+    <div class="sheet-label"><span class="tag">SHT 01</span><h2>Profile</h2><div class="rule"></div></div>
+    <p class="lede">
+      I'm a fourth-year Mechanical Engineering student at Universiti Teknologi Malaysia (UTM), with
+      hands-on <span class="accent-word">CFD and CAD</span> experience across ANSYS Fluent, SolidWorks, and AutoCAD.
+      My final year project applied 3D CFD simulation to evaluate and improve heat exchanger thermal performance,
+      and I've completed an internship in mechanical tender evaluation and technical documentation with
+      Jabatan Kerja Raya Sabah (JKR). I'm looking for an entry-level mechanical engineering role where I can apply
+      CFD/CAD modelling, technical analysis, and problem-solving to real-world mechanical systems.
+    </p>
+    <div class="badges">
+      <span class="badge">B.Eng Mechanical — Expected 2026</span>
+      <span class="badge">CGPA 3.01 / 4.00</span>
+      <span class="badge">UTM, Skudai, Johor</span>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="sheet-label"><span class="tag">SHT 02</span><h2>Technical Skills</h2><div class="rule"></div></div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <h3>CAD &amp; Simulation</h3>
+        <ul>
+          <li>ANSYS Fluent — CFD, turbulence modelling, CHT <span class="lvl">Intermediate</span></li>
+          <li>SolidWorks — 3D modelling, assemblies <span class="lvl">Intermediate</span></li>
+          <li>AutoCAD — 2D drafting, layout <span class="lvl">Intermediate</span></li>
+          <li>WITNESS — discrete-event sim <span class="lvl">Beginner</span></li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3>Programming &amp; Analysis</h3>
+        <ul>
+          <li>MATLAB <span class="lvl">Beginner</span></li>
+          <li>C / C++ <span class="lvl">Beginner</span></li>
+          <li>Excel — data analysis, pivots <span class="lvl">Beginner</span></li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3>Documentation &amp; Reporting</h3>
+        <ul>
+          <li>PowerPoint — technical decks <span class="lvl">Intermediate</span></li>
+          <li>Technical report writing</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3>Languages</h3>
+        <ul>
+          <li>English <span class="lvl">Fluent</span></li>
+          <li>Malay <span class="lvl">Fluent</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="sheet-label"><span class="tag">SHT 03</span><h2>Featured Project</h2><div class="rule"></div></div>
+    <div class="project-head">
+      <h3 class="project-title">CFD Analysis of a Shell-and-Tube Heat Exchanger for Oil &amp; Gas Processing</h3>
+      <div class="project-meta">FINAL YEAR PROJECT<br>UTM · FACULTY OF MECH. ENG · 2026</div>
+    </div>
+    <div class="spec-grid">
+      <div class="spec-row">
+        <div class="spec-key">Method</div>
+        <div class="spec-val">Performed 3D CFD simulations in ANSYS Fluent (Realizable k-ε turbulence model, conjugate heat transfer) to evaluate thermal performance under oil-and-gas processing conditions.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key">Scope</div>
+        <div class="spec-val">Analyzed 8 simulation cases across hot-fluid inlet temperatures of 80–130°C and velocities of 0.5–2.0 m/s, comparing performance with and without segmental baffles.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key">Validation</div>
+        <div class="spec-val">Conducted mesh independence and convergence studies to validate the simulation setup before comparing design configurations.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key">Finding</div>
+        <div class="spec-val finding">Adding three segmental baffles measurably improved heat transfer rate versus the no-baffle configuration across all tested conditions, with the largest gain at the lowest inlet temperature and velocity tested.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key">Next steps</div>
+        <div class="spec-val">Recommended follow-up work on baffle geometry optimization and experimental validation to balance heat transfer enhancement against pressure drop.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="sheet-label"><span class="tag">SHT 04</span><h2>Experience</h2><div class="rule"></div></div>
+
+    <div class="job">
+      <div class="job-org">
+        <div class="org">Jabatan Kerja Raya Sabah (JKR)</div>
+        <div class="role">Mechanical Engineering Intern</div>
+        <div class="dur">12 weeks</div>
+      </div>
+      <ul>
+        <li>Evaluated 13–17 tender documents for government mechanical projects — including hospital lift maintenance and server-room firefighting systems — verifying compliance with JKR specifications to support bid submissions.</li>
+        <li>Analyzed contractor submissions covering plumbing, fire protection, and water supply systems to verify technical accuracy and specification compliance.</li>
+        <li>Produced 2 AutoCAD 2D layout drawings for mechanical systems in public buildings, supporting the design and review process.</li>
+        <li>Compiled technical reports on building mechanical systems, strengthening project proposals and client communications.</li>
+        <li>Took part in a site visit and coordination meeting with engineers and contractors to support project milestone tracking.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-org">
+        <div class="org">Kota Kinabalu Marriott Hotel</div>
+        <div class="role">Housekeeping</div>
+      </div>
+      <ul>
+        <li>Maintained room readiness to Marriott brand quality standards in a high-volume, fast-paced environment.</li>
+        <li>Partnered with housekeeping supervisors to meet turnaround deadlines during peak occupancy, contributing to improved team efficiency.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-org">
+        <div class="org">Burger King, R&amp;R Skudai</div>
+        <div class="role">Team Member (Part-Time)</div>
+      </div>
+      <ul>
+        <li>Delivered consistent, high-quality customer service across cashier, griller, and cook stations during high-volume shifts.</li>
+        <li>Coordinated with kitchen and front-counter staff to maintain smooth, efficient order flow during peak hours.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-org">
+        <div class="org">Mas Bakery</div>
+        <div class="role">Baker</div>
+      </div>
+      <ul>
+        <li>Prepared and baked pastries and bread to quality standards in a fast-paced kitchen environment.</li>
+        <li>Tracked inventory levels and coordinated timely replenishment to keep bakery operations running smoothly.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="sheet-label"><span class="tag">SHT 05</span><h2>Education &amp; Certifications</h2><div class="rule"></div></div>
+    <div class="edu-block">
+      <div class="org">Universiti Teknologi Malaysia (UTM), Skudai, Johor</div>
+      <div class="deg">Bachelor of Mechanical Engineering</div>
+      <div class="dur">2022 – 2026 (Expected) · CGPA 3.01 / 4.00</div>
+    </div>
+    <div class="cert-list">
+      <div><span class="n">01</span> Design Thinking for Entrepreneurs — UTM Professional Skills Certification</div>
+      <div><span class="n">02</span> Data Analytics for Organizations — UTM Professional Skills Certification</div>
+      <div><span class="n">03</span> Construction Measurement (Mechanical &amp; Electrical) — UTM Professional Skills Certification</div>
+    </div>
+  </section>
+
+  <section id="leadership">
+    <div class="sheet-label"><span class="tag">SHT 06</span><h2>Leadership &amp; Extracurricular</h2><div class="rule"></div></div>
+
+    <div class="lead-block">
+      <span class="org">GIFT Club — Program / Event Organizer</span><span class="dur">2024 – 2025</span>
+      <p>Planned and coordinated community-focused programs and events, managing an organized new-student database sorted by college for streamlined follow-up, and appointed student representatives across colleges to maintain consistent communication.</p>
+    </div>
+    <div class="lead-block">
+      <span class="org">Global Buddies Club — Member</span><span class="dur">2023 – 2025</span>
+      <p>Supported exchange students' transition to campus life and organized cultural exchange events promoting Malaysian traditions.</p>
+    </div>
+    <div class="lead-block">
+      <span class="org">Campus Experience Facilitator</span><span class="dur">2023 – 2024</span>
+      <p>Guided international students on campus tours, sharing local customs and university culture to support their adjustment.</p>
+    </div>
+
+    <div class="strengths">
+      <span>Communication</span><span>Teamwork</span><span>Problem-Solving</span>
+      <span>Time Management</span><span>Leadership</span><span>Emotional Intelligence</span>
+      <span>Conflict Resolution</span><span>Creativity</span><span>Adaptability</span>
+    </div>
+  </section>
+
+</main>
+
+</div>
+</div>
+
+<footer id="contact">
+  <div class="tb-table">
+    <div class="tb-cell"><span class="k">Drawn by</span><span class="v">Andryshon Solumin</span></div>
+    <div class="tb-cell"><span class="k">Contact</span><span class="v"><a href="mailto:ryanandryshon@gmail.com">ryanandryshon@gmail.com</a></span></div>
+    <div class="tb-cell"><span class="k">Tel</span><span class="v"><a href="tel:+60172424048">+60-172424048</a></span></div>
+    <div class="tb-cell"><span class="k">Location</span><span class="v">Skudai, Johor, MY</span></div>
+    <div class="tb-cell"><span class="k">Sheet</span><span class="v">1 OF 1</span></div>
+    <div class="tb-cell"><span class="k">Rev</span><span class="v">A</span></div>
+    <div class="tb-cell"><span class="k">Status</span><span class="v">Open to opportunities</span></div>
+    <div class="tb-cell"><span class="k">References</span><span class="v">Available on request</span></div>
+  </div>
+  <div class="fine-print">Last updated 2026 — best viewed as a living document, not a final print.</div>
+</footer>
+
+<script>
+  // Scroll-reveal for sections
+  const sections = document.querySelectorAll('main section');
+  const navLinks = document.querySelectorAll('#sheetnav a');
+
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('in-view');
+    });
+  }, { threshold: 0.12 });
+  sections.forEach(s => revealObserver.observe(s));
+
+  // Active nav state
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const link = document.querySelector(`#sheetnav a[data-target="${entry.target.id}"]`);
+      if (!link) return;
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.5, rootMargin: '-80px 0px -50% 0px' });
+  sections.forEach(s => navObserver.observe(s));
+</script>
+
+</body>
+</html>
